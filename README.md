@@ -90,3 +90,17 @@ Períodos totalmente sem remessas ficam sem resultado: não há manifesto de imp
 para distinguir ausência de carga de zero movimento. Os dias indicam datas com
 remessas, não cobertura confirmada de importação. Alterações no cadastro atual de
 bases também afetam consultas históricas. Link: https://c2c-e9f0.onrender.com/.
+
+
+## Atualização imediata depois da importação
+
+A Central invalida os caches quando recebe `POST /api/refresh`. Configure um segredo próprio em `JT_REFRESH_TOKEN` no Render e no computador de importação. Depois que o lote de dados for confirmado no PostgreSQL, o importador deve chamar:
+
+```http
+POST /api/refresh
+Authorization: Bearer <JT_REFRESH_TOKEN>
+```
+
+A Central invalida os resultados dos indicadores e a tela aberta consulta a nova versão em até 5 segundos. O aviso deve ser enviado somente depois de a importação concluir com sucesso. Consultas repetidas a Sem Mov/Retidos e Avaria/Extravio/PNR compartilham os resultados agregados.
+
+O endpoint não baixa relatórios do JMS nem importa planilhas. Cada importador local precisa chamar o aviso depois de publicar a carga.

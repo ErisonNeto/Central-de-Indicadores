@@ -14,6 +14,21 @@ const format = (value: number | null | undefined, m: Metric) =>
       ? value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
       : value.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + m.unit;
 const date = (s?: string) => (s ? s.slice(8, 10) + "/" + s.slice(5, 7) : "—");
+function readMonthlyCache(key: string): { data: Record<string, any>; updated: string } {
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return { data: {}, updated: "" };
+    const parsed = JSON.parse(raw);
+    return {
+      data: parsed?.data && typeof parsed.data === "object" ? parsed.data : {},
+      updated: typeof parsed?.updated === "string" ? parsed.updated : "",
+    };
+  } catch {
+    return { data: {}, updated: "" };
+  }
+}
+const MONTHLY_CACHE_PREFIX = "jt:central-monthly:v1:";
+
 const tone = (p: any, m: Metric) => kpiTone(p?.value, m.goal, ('minimum' in m ? m.minimum : null), m.up);
 const status = (p: any, m: Metric) => p?.value == null ? "Sem dados" : kpiLabel(tone(p,m));
 function Variation({ point, m }: { point: any; m: Metric }) {
@@ -64,7 +79,7 @@ export default function MonthlySc() {
     } | null>(null),
     detail = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
-  const loadedMonth = useRef(month);
+  const [dataMonth, setDataMonth] = useState(month);
   function closeHistory() {
     setSelection(null);
     trigger.current?.focus();
@@ -75,12 +90,11 @@ export default function MonthlySc() {
   }, []);
   useEffect(() => {
     const abort = new AbortController();
-    setLoading(true);
-    if (loadedMonth.current !== month) {
-      setData({});
-      setUpdated("");
-      loadedMonth.current = month;
-    }
+    const cached = readMonthlyCache(MONTHLY_CACHE_PREFIX + month);
+    setDataMonth(month);
+    setData(cached.data);
+    setUpdated(cached.updated);
+    setLoading(Object.keys(cached.data).length === 0);
     // Workers consume their own queue; the table and future loads need the catalog intact.
     const queue = [...monthlyMetrics];
     async function worker() {
@@ -95,10 +109,10 @@ export default function MonthlySc() {
             setData((old) => ({ ...old, [metric.id]: result }));
         } catch {
           if (!abort.signal.aborted)
-            setData((old) => ({
-              ...old,
-              [metric.id]: { error: "Falha na conexão com a Central." },
-            }));
+            setData((old) => {
+              if (old[metric.id] && !old[metric.id].error) return old;
+              return { ...old, [metric.id]: { error: "Falha na conexão com a Central." } };
+            });
         }
       }
     }
@@ -115,6 +129,17 @@ export default function MonthlySc() {
     });
     return () => abort.abort();
   }, [month, refresh]);
+  useEffect(() => {
+    if (dataMonth !== month || !Object.keys(data).length) return;
+    try {
+      window.localStorage.setItem(
+        MONTHLY_CACHE_PREFIX + month,
+        JSON.stringify({ data, updated }),
+      );
+    } catch {
+      // Keep the in-memory results when browser storage is unavailable.
+    }
+  }, [data, dataMonth, month, updated]);
   useEffect(() => {
     if (selection) {
       detail.current?.focus({ preventScroll: true });
