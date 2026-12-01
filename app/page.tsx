@@ -135,6 +135,21 @@ const panels = [
     note: "Meta mensal: 30 · mínimo: 20 pacotes por base ativa · dia e semana: 1 por base/dia até o dia 30 · 100% = meta atingida",
   },
 ];
+function readClientCache(key: string): { data: Record<string, any>; updated: string } {
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return { data: {}, updated: "" };
+    const parsed = JSON.parse(raw);
+    return {
+      data: parsed?.data && typeof parsed.data === "object" ? parsed.data : {},
+      updated: typeof parsed?.updated === "string" ? parsed.updated : "",
+    };
+  } catch {
+    return { data: {}, updated: "" };
+  }
+}
+const INDICATOR_CACHE_KEY = "jt:central-indicators:v1";
+
 const fmt = (n: number) =>
   n.toLocaleString("pt-BR", {
     minimumFractionDigits: 1,
@@ -320,6 +335,23 @@ export default function Home() {
   const refresh = () => setRevision((v) => v + 1);
   useEffect(() => {
     if (view !== "indicators") return;
+    const cached = readClientCache(INDICATOR_CACHE_KEY);
+    if (Object.keys(cached.data).length) {
+      setData(cached.data);
+      setUpdated(cached.updated);
+      setLoading(false);
+    }
+  }, [view]);
+  useEffect(() => {
+    if (view !== "indicators" || !Object.keys(data).length) return;
+    try {
+      window.localStorage.setItem(INDICATOR_CACHE_KEY, JSON.stringify({ data, updated }));
+    } catch {
+      // Keep the in-memory results when browser storage is unavailable.
+    }
+  }, [data, updated, view]);
+  useEffect(() => {
+    if (view !== "indicators") return;
     const timer = setInterval(refresh, 300000);
     return () => clearInterval(timer);
   }, [view]);
@@ -372,7 +404,8 @@ export default function Home() {
   useEffect(() => {
     if (view !== "indicators") return;
     const abort = new AbortController();
-    setLoading(true);
+    const cached = readClientCache(INDICATOR_CACHE_KEY);
+    setLoading(!Object.keys(data).length && !Object.keys(cached.data).length);
     const priority: Record<string, number> = { sem_mov: 0, retidos: 1 };
     const queue = [...panels].sort(
       (a, b) => (priority[a.id] ?? 2) - (priority[b.id] ?? 2),
