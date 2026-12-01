@@ -325,6 +325,28 @@ export default function Home() {
   }, [view]);
   useEffect(() => {
     if (view !== "indicators") return;
+    const abort = new AbortController();
+    let lastVersion: number | null = null;
+    let checking = false;
+    const checkForImportedData = async () => {
+      if (checking || abort.signal.aborted) return;
+      checking = true;
+      try {
+        const status = await fetchJson("/api/refresh/status", abort.signal);
+        if (lastVersion !== null && status.version !== lastVersion) refresh();
+        lastVersion = status.version;
+      } catch {
+        // The five-minute refresh below remains the fallback.
+      } finally {
+        checking = false;
+      }
+    };
+    void checkForImportedData();
+    const timer = setInterval(() => void checkForImportedData(), 5000);
+    return () => { clearInterval(timer); abort.abort(); };
+  }, [view]);
+  useEffect(() => {
+    if (view !== "indicators") return;
     // Indicadores de qualidade mudam apos importacoes operacionais: revalidar
     // apenas estes tres cards a cada minuto, sem recalcular todos os outros.
     const abort = new AbortController();
@@ -351,7 +373,10 @@ export default function Home() {
     if (view !== "indicators") return;
     const abort = new AbortController();
     setLoading(true);
-    const queue = [...panels];
+    const priority: Record<string, number> = { sem_mov: 0, retidos: 1 };
+    const queue = [...panels].sort(
+      (a, b) => (priority[a.id] ?? 2) - (priority[b.id] ?? 2),
+    );
     async function worker() {
       while (queue.length && !abort.signal.aborted) {
         const p = queue.shift()!;
@@ -363,13 +388,16 @@ export default function Home() {
           if (!abort.signal.aborted) setData((old) => ({ ...old, [p.id]: d }));
         } catch {
           if (!abort.signal.aborted)
-            setData((old) => ({
-              ...old,
-              [p.id]: {
-                error:
-                  "Não foi possível consultar este indicador. Tente atualizar.",
-              },
-            }));
+            setData((old) => {
+              if (old[p.id] && !old[p.id].error) return old;
+              return {
+                ...old,
+                [p.id]: {
+                  error:
+                    "Não foi possível consultar este indicador. Tente atualizar.",
+                },
+              };
+            });
         }
       }
     }
