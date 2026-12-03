@@ -12,6 +12,23 @@ INSERT INTO jt_arbitragem_ocorrencias VALUES
 ('PNR','ORLEAN','2026-11-06',null,'2026-11-06','Dani',null,'Apelação',700),
 ('Avaria','OUTRO','2026-11-06',null,null,'Fora',null,'Processo encerrado',99999),
 ('Avaria','ORLEAN','2026-11-09',null,null,'Futuro',null,'Processo encerrado',99999);`);
+await db.exec(`ALTER TABLE jt_arbitragem_ocorrencias ADD COLUMN codigo_base text;
+UPDATE jt_arbitragem_ocorrencias SET codigo_base=CASE
+ WHEN coordenador='Ana' AND supervisor='Beto' THEN 'AB'
+ WHEN coordenador='Ana' THEN 'A'
+ WHEN coordenador='Caio' THEN 'CA'
+ WHEN coordenador='Dani' THEN 'DA'
+ WHEN coordenador='Fora' THEN 'X'
+ WHEN coordenador='Futuro' THEN 'F'
+ END;
+CREATE TABLE jt_gestao_bases(base_codigo text PRIMARY KEY,rm text,sc text,coordenador text,supervisor text);
+INSERT INTO jt_gestao_bases VALUES
+('AB','ORLEAN DA SILVA DO NASCIMENTO','Beto','Ana','Beto'),
+('A','ORLEAN DA SILVA DO NASCIMENTO','Ana','Ana',null),
+('CA','ORLEAN DA SILVA DO NASCIMENTO','Caio','Caio',null),
+('DA','ORLEAN DA SILVA DO NASCIMENTO','Dani','Dani',null),
+('X','OUTRO','Fora','Fora',null),
+('F','ORLEAN DA SILVA DO NASCIMENTO','Futuro','Futuro',null);`);
 const query=async(k,sql,args)=>(await db.query(sql,args)).rows;
 const now=new Date('2026-11-07T15:00Z');
 const a=await readDirect('avaria',now,query);
