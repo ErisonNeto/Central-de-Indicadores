@@ -23,6 +23,14 @@ for(const [kind,day,month] of [['sla',50,200/3],['t0',70,70],['capotamento',50,5
  assert.ok(!r.sc.rows.some(x=>x.name==='Fora'||x.name==='Antigo'||x.name==='Velho'));
  console.log(kind+': actual SQL executed, weighted values and Orlean scope passed');
 }
+// Regression: F TCM-PA deve pertencer a Fernando, apesar do nome antigo no fato.
+await db.exec(`INSERT INTO jt_gestao_bases VALUES
+('961621','F TCM-PA','Orlean','FERNANDO SILVA OLIVEIRA','PA','GP','MARCELO HENRIQUE COSTA NOVAES','FERNANDO SILVA OLIVEIRA');
+INSERT INTO t0_diario VALUES ('2026-10-27','961621','Orlean','MARCELO HENRIQUE COSTA NOVAES',5,4);`);
+const corrigido=await readDirect('t0',now,query);
+assert.ok(corrigido.sc.rows.some(r=>r.name==='FERNANDO SILVA OLIVEIRA'));
+assert.ok(!corrigido.sc.rows.some(r=>r.name==='MARCELO HENRIQUE COSTA NOVAES'));
+assert.equal(corrigido.indicator.day.count,15);
 await db.exec(`
 CREATE TABLE sem_mov_retidos_detalhe(indicador text,data date,base_codigo text,rm text,sc text,aging_valor int,pedidos int);
 INSERT INTO sem_mov_retidos_detalhe VALUES
