@@ -6,7 +6,7 @@ async function read(kind,data,mapping=[]){
  const result=await readDirect(kind,now,async(source,sql,values)=>{
   calls.push({source,sql,values});
   assert.ok(!sql.includes('ORLEAN TEST'));
-  if(sql.includes('DISTINCT rm'))return [{rm:'ORLEAN TEST'}];
+  if(sql.includes('DISTINCT g.rm'))return [{rm:'ORLEAN TEST'}];
   if(sql.includes('DISTINCT data_sla'))return mapping;
   assert.deepEqual(values.slice(0,2),['2026-10-01','2026-10-27']);
   return data;
@@ -51,7 +51,7 @@ assert.equal(t0.sc.rows[0].name,'B');
 assert.equal(t0.indicator.day.goal,70);
 const empty=await read('sla',[]);assert.equal(empty.indicator.day.value,null);
 await assert.rejects(readDirect('sla',now,async()=>[{rm:'Orlean A'},{rm:'Orlean B'}]),/Mais de um/);
-const first=await readDirect('t0',new Date('2026-11-01T12:00:00Z'),async(_,sql)=>sql.includes('DISTINCT rm')?[{rm:'Orlean'}]:[{data:'2026-10-31',sc:'A',total:10,ok:7}]);
+const first=await readDirect('t0',new Date('2026-11-01T12:00:00Z'),async(_,sql)=>sql.includes('DISTINCT g.rm')?[{rm:'Orlean'}]:[{data:'2026-10-31',sc:'A',total:10,ok:7}]);
 assert.equal(first.indicator.month.value,null);
 assert.equal(first.indicator.day.value,70);
 let n=0;
@@ -66,7 +66,7 @@ console.log('Direct SQL adapter: weights, roles, scope, periods, errors and cach
 // Monday versus Monday, including a month boundary and unequal volumes.
 const weekly=await readDirect('t0',new Date('2026-11-03T12:00:00Z'),async(_,sql,params)=>{
  assert.equal(params[0],'2026-10-26');
- if(sql.includes('DISTINCT rm'))return [{rm:'Orlean'}];
+ if(sql.includes('DISTINCT g.rm'))return [{rm:'Orlean'}];
  return [['2026-10-20',90,90],['2026-10-26',10,5],['2026-11-02',20,15]]
   .map(([data,total,ok])=>({data,total,ok,sc:'A'}));
 });
@@ -80,7 +80,7 @@ assert.equal(empty.indicator.comparison.previousDay.value,null);
 
 assert.equal(weekly.indicator.comparison.previousWeek.to,'2026-11-01');
 assert.equal(weekly.indicator.comparison.week.from,'2026-11-02');
-const onMonday=await readDirect('t0',new Date('2026-11-02T12:00:00Z'),async(_,sql)=>sql.includes('DISTINCT rm')?[{rm:'Orlean'}]:[{data:'2026-11-01',sc:'A',total:10,ok:8}]);
+const onMonday=await readDirect('t0',new Date('2026-11-02T12:00:00Z'),async(_,sql)=>sql.includes('DISTINCT g.rm')?[{rm:'Orlean'}]:[{data:'2026-11-01',sc:'A',total:10,ok:8}]);
 assert.equal(onMonday.indicator.comparison.previousWeek.from,'2026-10-26');
 assert.equal(onMonday.indicator.comparison.previousWeek.to,'2026-11-01');
 assert.equal(onMonday.indicator.comparison.previousWeek.value,80);
