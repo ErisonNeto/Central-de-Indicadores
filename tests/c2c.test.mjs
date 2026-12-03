@@ -3,7 +3,12 @@ import {PGlite} from '@electric-sql/pglite';
 import {readDirect} from '../lib/direct.js';
 import {c2cDays} from '../lib/c2c.js';
 const db=new PGlite();
-await db.exec(`CREATE TABLE c2c_bases(codigo_base text PRIMARY KEY,rm text,sc text,ativo boolean);
+await db.exec(`CREATE TABLE jt_gestao_bases(base_codigo text PRIMARY KEY,rm text,sc text);
+INSERT INTO jt_gestao_bases VALUES
+('A','ORLEAN DA SILVA DO NASCIMENTO','Ana'),('B','ORLEAN DA SILVA DO NASCIMENTO','Ana'),
+('C','ORLEAN DA SILVA DO NASCIMENTO','Beto'),('D','ORLEAN DA SILVA DO NASCIMENTO','Darley Wallace Cunha Quaresma'),
+('E','OUTRA RM','Fora'),('F','ORLEAN DA SILVA DO NASCIMENTO','Inativo');
+CREATE TABLE c2c_bases(codigo_base text PRIMARY KEY,rm text,sc text,ativo boolean);
 CREATE TABLE c2c_remessas(remessa text,data_envio text,base_key text);
 INSERT INTO c2c_bases VALUES
 ('A','ORLEAN DA SILVA DO NASCIMENTO','Ana',true),
