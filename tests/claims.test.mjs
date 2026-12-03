@@ -8,8 +8,8 @@ INSERT INTO jt_arbitragem_ocorrencias VALUES
 ('Avaria','ORLEAN','2026-11-07',null,null,'Ana',null,'ARBITRAGEM FINALIZADA',2000),
 ('Avaria','ORLEAN','2026-11-06',null,null,'Ana','Beto','Revogado',90000),
 ('Avaria','ORLEAN','2026-10-30',null,null,'Ana',null,'  ÁRBITRAGEM   FINALIZADA ',300),
-('Extravio','ORLEAN',null,'2026-11-06',null,'Caio',null,'Processo encerrado',456),
-('PNR','ORLEAN',null,null,'2026-11-06','Dani',null,'Apelação',700),
+('Extravio','ORLEAN','2026-11-06','2026-11-06',null,'Caio',null,'Processo encerrado',456),
+('PNR','ORLEAN','2026-11-06',null,'2026-11-06','Dani',null,'Apelação',700),
 ('Avaria','OUTRO','2026-11-06',null,null,'Fora',null,'Processo encerrado',99999),
 ('Avaria','ORLEAN','2026-11-09',null,null,'Futuro',null,'Processo encerrado',99999);`);
 const query=async(k,sql,args)=>(await db.query(sql,args)).rows;
