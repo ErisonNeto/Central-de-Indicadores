@@ -41,9 +41,9 @@ assert.equal(a.indicator.comparison.week.to,'2026-11-08');
 assert.equal(a.indicator.comparison.previousWeek.from,'2026-10-26');
 assert.equal(a.indicator.comparison.previousWeek.to,'2026-11-01');
 assert.equal(a.indicator.comparison.previousDay.value,3);
-assert.deepEqual(a.sc.rows.map(x=>x.name),['Ana','Beto']);
-assert.equal(a.sc.rows[0].week.value,143.45);
-assert.equal(a.sc.rows[1].day.value,123.45); // roles don't duplicate total
+assert.deepEqual(a.sc.rows.map(x=>x.name),['Beto','Ana']);
+assert.equal(a.sc.rows[0].week.value,123.45);
+assert.equal(a.sc.rows[0].day.value,123.45); // Fica exclusivamente no S/C oficial, sem duplicar o mesmo caso
 assert.equal((await readDirect('extravio',now,query)).indicator.day.value,4.56);
 const p=(await readDirect('pnr',now,query)).indicator.day;
 assert.equal(p.value,0);assert.equal(p.count,0);assert.equal(p.reviewCount,1);
