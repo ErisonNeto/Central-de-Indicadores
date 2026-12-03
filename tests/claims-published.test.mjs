@@ -21,6 +21,27 @@ INSERT INTO jt_arbitragem_mensal_detalhe VALUES
 ('Avaria','ORLEAN','2026-12-02','DARLEY WALLACE CUNHA QUARESMA',null,'Processo encerrado',40000,'2026-12','v2'),
 ('Avaria','ORLEAN','2026-12-02','Antigo',null,'Processo encerrado',999999,'2026-12','v1'),
 ('Avaria','OUTRO','2026-12-02','Fora',null,'Processo encerrado',999999,'2026-12','v2');`);
+await db.exec(`ALTER TABLE jt_arbitragem_ocorrencias ADD COLUMN codigo_base text;
+ALTER TABLE jt_arbitragem_mensal_detalhe ADD COLUMN codigo_base text;
+UPDATE jt_arbitragem_ocorrencias SET codigo_base=CASE
+ WHEN coordenador='Ana' AND supervisor='Beto' THEN 'AB'
+ WHEN coordenador='Legado' THEN 'LEG'
+ WHEN coordenador='Sem fechamento' THEN 'SEM' END;
+UPDATE jt_arbitragem_mensal_detalhe SET codigo_base=CASE
+ WHEN coordenador='Ana' AND supervisor='Beto' THEN 'AB'
+ WHEN coordenador='Ana' THEN 'A'
+ WHEN coordenador='DARLEY WALLACE CUNHA QUARESMA' THEN 'D'
+ WHEN coordenador='Antigo' THEN 'AN'
+ WHEN coordenador='Fora' THEN 'X' END;
+CREATE TABLE jt_gestao_bases(base_codigo text PRIMARY KEY,rm text,sc text,coordenador text,supervisor text);
+INSERT INTO jt_gestao_bases VALUES
+('AB','ORLEAN DA SILVA DO NASCIMENTO','Beto','Ana','Beto'),
+('A','ORLEAN DA SILVA DO NASCIMENTO','Ana','Ana',null),
+('D','ORLEAN DA SILVA DO NASCIMENTO','Darley Wallace Cunha Quaresma','Darley Wallace Cunha Quaresma',null),
+('AN','ORLEAN DA SILVA DO NASCIMENTO','Antigo','Antigo',null),
+('LEG','ORLEAN DA SILVA DO NASCIMENTO','Legado','Legado',null),
+('SEM','ORLEAN DA SILVA DO NASCIMENTO','Sem fechamento','Sem fechamento',null),
+('X','OUTRO','Fora','Fora',null);`);
 const result=await claimsResults('avaria',now,query);
 assert.equal(result.indicator.day.value,123.45);
 assert.equal(result.indicator.month.count,1);
